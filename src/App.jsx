@@ -1,84 +1,110 @@
 import React, { useState, useEffect } from 'react';
-import Header from './components/Header';
-import DailyReflections from './components/DailyReflections';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import MainLayout from './layouts/MainLayout';
 import WeeklyTable from './components/WeeklyTable';
+import EmotionJournal from './pages/EmotionJournal';
 
-const initialData = {
-  startDate: new Date().toISOString().split('T')[0],
-  reflections: {
-    mon: "", tue: "", wed: "", thu: "", fri: "", sat: "", sun: ""
-  },
-  tracking: {
-    mood: { mon: "", tue: "", wed: "", thu: "", fri: "", sat: "", sun: "" },
-    breathing: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
-    journal: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
-    quickTask: { mon: "", tue: "", wed: "", thu: "", fri: "", sat: "", sun: "" },
-    customRows: [
-      { id: 1, values: { mon: "", tue: "", wed: "", thu: "", fri: "", sat: "", sun: "" } },
-      { id: 2, values: { mon: "", tue: "", wed: "", thu: "", fri: "", sat: "", sun: "" } },
-      { id: 3, values: { mon: "", tue: "", wed: "", thu: "", fri: "", sat: "", sun: "" } }
-    ]
-  }
-};
-
-function App() {
-  const [data, setData] = useState(() => {
-    const saved = localStorage.getItem('introvertWeeklyData');
-    return saved ? JSON.parse(saved) : initialData;
+// Wrapper for the existing Weekly Record functionality to behave as a page
+const WeeklyRecordPage = () => {
+  const [tracking, setTracking] = useState(() => {
+    const saved = localStorage.getItem('weekly_tracking');
+    return saved ? JSON.parse(saved) : {
+      mood: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+      breathing: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
+      journal: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
+      quickTask: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+      customRows: []
+    };
   });
 
   useEffect(() => {
-    localStorage.setItem('introvertWeeklyData', JSON.stringify(data));
-  }, [data]);
+    localStorage.setItem('weekly_tracking', JSON.stringify(tracking));
+  }, [tracking]);
 
-  const updateReflection = (day, value) => {
-    setData(prev => ({
-      ...prev,
-      reflections: { ...prev.reflections, [day]: value }
-    }));
-  };
-
-  const updateTracking = (category, day, value, rowId = null) => {
-    setData(prev => {
-      if (category === 'customRows') {
-        const newRows = prev.tracking.customRows.map(row =>
-          row.id === rowId ? { ...row, values: { ...row.values, [day]: value } } : row
-        );
-        return { ...prev, tracking: { ...prev.tracking, customRows: newRows } };
+  const handleChange = (section, day, value, rowId = null) => {
+    setTracking(prev => {
+      if (section === 'customRows') {
+        return {
+          ...prev,
+          customRows: prev.customRows.map(row =>
+            row.id === rowId
+              ? { ...row, values: { ...row.values, [day]: value } }
+              : row
+          )
+        };
       }
       return {
         ...prev,
-        tracking: {
-          ...prev.tracking,
-          [category]: { ...prev.tracking[category], [day]: value }
+        [section]: {
+          ...prev[section],
+          [day]: value
         }
       };
     });
   };
 
-  const updateDate = (date) => {
-    setData(prev => ({ ...prev, startDate: date }));
+  const addCustomRow = () => {
+    const newRow = {
+      id: Date.now(),
+      values: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' }
+    };
+    setTracking(prev => ({
+      ...prev,
+      customRows: [...prev.customRows, newRow]
+    }));
+  };
+
+  const resetData = () => {
+    if (window.confirm('이번 주 데이터를 모두 초기화하시겠습니까?')) {
+      const initial = {
+        mood: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+        breathing: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
+        journal: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
+        quickTask: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+        customRows: []
+      };
+      setTracking(initial);
+    }
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 py-8 px-4 sm:px-6 lg:px-8 font-sans">
-      <div className="max-w-4xl mx-auto bg-white shadow-xl rounded-lg overflow-hidden border border-gray-100 p-8 sm:p-12">
-        <Header startDate={data.startDate} onDateChange={updateDate} />
-
-        <div className="mt-8 space-y-8">
-          <DailyReflections
-            reflections={data.reflections}
-            onChange={updateReflection}
-          />
-
-          <WeeklyTable
-            tracking={data.tracking}
-            onChange={updateTracking}
-          />
+    <div className="bg-white p-6 rounded-lg shadow-sm border border-gray-200">
+      <div className="flex justify-between items-center mb-6">
+        <h2 className="text-2xl font-bold text-gray-800">이번 주 기록</h2>
+        <div className="space-x-2">
+          <button
+            onClick={addCustomRow}
+            className="text-sm bg-gray-100 px-3 py-1 rounded hover:bg-gray-200 text-gray-600"
+          >
+            + 행 추가
+          </button>
+          <button
+            onClick={resetData}
+            className="text-sm text-red-500 hover:text-red-700 underline"
+          >
+            초기화
+          </button>
         </div>
       </div>
+      <WeeklyTable tracking={tracking} onChange={handleChange} />
     </div>
   );
-}
+};
+
+// Use the base URL from vite config if deploying to subpath (e.g. GitHub Pages)
+const basename = import.meta.env.BASE_URL;
+
+const App = () => {
+  return (
+    <BrowserRouter basename={basename}>
+      <Routes>
+        <Route path="/" element={<MainLayout />}>
+          <Route index element={<WeeklyRecordPage />} />
+          <Route path="journal" element={<EmotionJournal />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+};
 
 export default App;
