@@ -8,11 +8,22 @@ import EmotionJournal from './pages/EmotionJournal';
 const WeeklyRecordPage = () => {
   const [tracking, setTracking] = useState(() => {
     const saved = localStorage.getItem('weekly_tracking');
-    return saved ? JSON.parse(saved) : {
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      // Migration for existing data that might be missing new fields
+      if (!parsed.goodThing) parsed.goodThing = { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' };
+      if (!parsed.gratitude) parsed.gratitude = { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' };
+      if (!parsed.tomorrowGoal) parsed.tomorrowGoal = { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' };
+      return parsed;
+    }
+    return {
       mood: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
       breathing: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
       journal: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
       quickTask: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+      goodThing: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+      gratitude: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+      tomorrowGoal: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
       customRows: []
     };
   });
@@ -61,6 +72,9 @@ const WeeklyRecordPage = () => {
         breathing: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
         journal: { mon: false, tue: false, wed: false, thu: false, fri: false, sat: false, sun: false },
         quickTask: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+        goodThing: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+        gratitude: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
+        tomorrowGoal: { mon: '', tue: '', wed: '', thu: '', fri: '', sat: '', sun: '' },
         customRows: []
       };
       setTracking(initial);

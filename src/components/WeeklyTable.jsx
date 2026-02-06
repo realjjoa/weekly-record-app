@@ -81,6 +81,51 @@ const WeeklyTable = ({ tracking, onChange }) => {
                         ))}
                     </tr>
 
+                    {/* Good Thing */}
+                    <tr>
+                        <td className={`${getCellClass} text-left font-medium`}>오늘 좋았던 것</td>
+                        {days.map(day => (
+                            <td key={day} className="border border-gray-300 p-0">
+                                <input
+                                    type="text"
+                                    value={tracking.goodThing?.[day] || ''}
+                                    onChange={(e) => onChange('goodThing', day, e.target.value)}
+                                    className="w-full h-full text-center py-3 px-1 outline-none focus:bg-gray-50 text-xs"
+                                />
+                            </td>
+                        ))}
+                    </tr>
+
+                    {/* Gratitude */}
+                    <tr>
+                        <td className={`${getCellClass} text-left font-medium`}>스스로에게 감사한 것</td>
+                        {days.map(day => (
+                            <td key={day} className="border border-gray-300 p-0">
+                                <input
+                                    type="text"
+                                    value={tracking.gratitude?.[day] || ''}
+                                    onChange={(e) => onChange('gratitude', day, e.target.value)}
+                                    className="w-full h-full text-center py-3 px-1 outline-none focus:bg-gray-50 text-xs"
+                                />
+                            </td>
+                        ))}
+                    </tr>
+
+                    {/* Tomorrow Goal */}
+                    <tr>
+                        <td className={`${getCellClass} text-left font-medium`}>내일 꼭 하고 싶은 것</td>
+                        {days.map(day => (
+                            <td key={day} className="border border-gray-300 p-0">
+                                <input
+                                    type="text"
+                                    value={tracking.tomorrowGoal?.[day] || ''}
+                                    onChange={(e) => onChange('tomorrowGoal', day, e.target.value)}
+                                    className="w-full h-full text-center py-3 px-1 outline-none focus:bg-gray-50 text-xs"
+                                />
+                            </td>
+                        ))}
+                    </tr>
+
                     {/* Custom Empty Rows */}
                     {tracking.customRows.map((row) => (
                         <tr key={row.id}>
